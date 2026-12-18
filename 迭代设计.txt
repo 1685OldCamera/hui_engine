@@ -35,3 +35,11 @@ aiv_engine设计
 2、memory_manager、channel_manager的作用
 2、reigsteraivsharehandleprocessor() 在fabricmemengine中也有相同的函数？流程是否相同？
 
+/////////////////
+1、内存管理 MemoryManager：与通信引擎解耦，作为独立模块与多通信引擎对接，包括多种存储介质（HBM\DDR\NAND\WIN…）的内存分配、内存申请、内存空间管理、内存交织（kvu场景扩展）、内存类型tag等
+2、通信管理面 CommManager：包含拓扑发现、拓扑生成、端点endpoint匹配，拓扑路由管理等
+3、引擎控制面 CommControl：包括channel管理、链路建立、链路生命周期管理、MR回填等
+4、引擎数据面 CommEngine：包括不同协议路径选择（Ubmem、URMA、RoCE），不同驱动选择（HostCPU、AICPU、AIV、NDS）和任务提交等
+5、考虑到可能存在进程内引擎切换的业务场景，设计上需要考虑通信引擎切换时控制面以及内存管理平滑过渡
+
+
