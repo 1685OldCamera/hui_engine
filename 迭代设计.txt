@@ -59,10 +59,6 @@ udk_urma_jetty_import, udk_urma_jetty_create
 5、p22，udk_direct_ctx_t修改为udk_urma_ctx_t，udk_dev_ch_ctx_t与udk_direct_ctx_t差异是什么
 6、p25，流程上 B:udk_urma_create_jetty -> udk_mem_reg -> udk_mem_export -> udk_meta_exchange(包括MR和jetty信息等)
 A: udk_urma_jetty_import -> udk_mem_import -> udk_urma_write -> 调用后端：HcommWriteOnThread -> udk_notify_record(th, flag_raddr)（可选）
-
-
-
-
-功能如果是调用HCOMM 后端，channel_create后端包含了register/import segment、import jetty等
+背景说明：当前功能backend调用HCOMM 后端，hcomm的channel_create后端包含了register/import segment、import jetty等，北向不可见，后续替换HCOMM，则verbs需要提供更细的urma原语
 
 
