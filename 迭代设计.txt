@@ -42,4 +42,27 @@ aiv_engine设计
 4、引擎数据面 CommEngine：包括不同协议路径选择（Ubmem、URMA、RoCE），不同驱动选择（HostCPU、AICPU、AIV、NDS）和任务提交等
 5、考虑到可能存在进程内引擎切换的业务场景，设计上需要考虑通信引擎切换时控制面以及内存管理平滑过渡
 
+/////////////////
+1、P9，AICPU支持UBMEM，针对GM到GM的传输，可以通过AICPU驱动MTE引擎搬运数据，该槽位预留
+2、P11，UBMEM后端，cann runtime不强绑定UBMEM，可以作为可选的编译项，如不想做UBMEM的时候，就不一定需要按照CANN runtime，减少对CANN依赖，这样代码仓只跑URMA时不编译CANN也可以
+3、p15，udk_channel_create 该verbs的参数中需要提供用户可感知的jetty等URMA参数配置
+udk_post_write/read整体修改为 udk_urma_write/read，如果未来扩展为rdma，则为定义为udk_rdma_read/write
+对于数据面的两层结构：层1统一叫host侧（内置算子下发）不要叫透传，层2统一叫 device侧直驱，不要叫device直驱，这个对于urma，ubmem都有效
+udk_ub_mem_put修改为udk_ubmem_put，其他类似的xx_ub_mem_xx，均修改为xx_ubmem_xx；
+udk_urma_write/read的层1当前调用HCommwriteOnThread，不用NBI接口，性能不好
+udk_channel_fence，这个是否绑定thread? 功能具体指什么
+udk_channel_ctx_export修改为udk_urma_ctx_export便于理解
+udk_batch_transfer修改为udk_batch_read/write
+需要新增接口，这些当前backend是HCOMM，HCOMM没有暴露相关API，但后续替换HCOMM，采用更底层的UMDK接口，需要预留使用这些接口
+udk_urma_jetty_import, udk_urma_jetty_create
+4、p21，增加1个example目录，用于用例演示、提供参考实现，同时修改preftest目录为 benchmark
+5、p22，udk_direct_ctx_t修改为udk_urma_ctx_t，udk_dev_ch_ctx_t与udk_direct_ctx_t差异是什么
+6、p25，流程上 B:udk_urma_create_jetty -> udk_mem_reg -> udk_mem_export -> udk_meta_exchange(包括MR和jetty信息等)
+A: udk_urma_jetty_import -> udk_mem_import -> udk_urma_write -> 调用后端：HcommWriteOnThread -> udk_notify_record(th, flag_raddr)（可选）
+
+
+
+
+功能如果是调用HCOMM 后端，channel_create后端包含了register/import segment、import jetty等
+
 
