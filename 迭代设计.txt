@@ -62,3 +62,44 @@ A: udk_urma_jetty_import -> udk_mem_import -> udk_urma_write -> 调用后端：H
 背景说明：当前功能backend调用HCOMM 后端，hcomm的channel_create后端包含了register/import segment、import jetty等，北向不可见，后续替换HCOMM，则verbs需要提供更细的urma原语
 
 
+/////////////////
+URMA控制面
+udk_urma_mem_reg(ep,va,len,mr)	在本端传输资源上注册内存并建立 MR 账本
+udk_urma_mem_dereg(ep,mr)	摘除 MR 账本并注销底层注册
+udk_urma_mem_export(mr,blob,cap,len)	两调用式导出 URMA section blob
+udk_urma_mem_import(ep,blob,len,rmr)	导入远端内存，返回 rbase/size 并保存 payload 副本
+udk_urma_mem_unimport(ep,blob,len)	按 ep+payload 反查并撤销远端视图
+udk_urma_channel_create(ep,dev,attr,n,chs)	一次创建 n 条到 route 对端的 channel
+udk_urma_channel_status(chs,n,statuses)	数组式查询底层 channel 状态，状态值保持底层数值域
+udk_urma_channel_destroy(chs,n)	数组式销毁 channel
+udk_urma_thread_alloc(dev,n,ths)	分配底层通信执行资源，不创建 OS 线程
+udk_urma_thread_free(ths,n)	释放 thread 资源数组
+udk_urma_jetty_create(...)	执行独立 jetty 参数检查；HCOMM 后端返回 ENOTSUP
+udk_urma_jetty_import(...)	校验 jetty blob；HCOMM 后端返回 ENOTSUP
+udk_urma_exception_register(cb,user_data)	注册 URMA 异常 trampoline 与客户上下文
+udk_urma_exception_unregister(cb)	注销已登记异常回调
+udk_urma_channel_fence(th,ch)	推平指定 thread/channel 的既有传输
+udk_urma_notify_record(th,dst_notify_id)	记录硬件侧通知事件
+udk_urma_ctx_export(ch,urma)	导出 WQE/DB/CQE/opcode 直驱上下文
+
+////////////////
+urma数据面：
+udk_urma_write(th,ch,dst_raddr,src,len)	本地内存向远端地址单边写
+udk_urma_read(th,ch,dst,src_raddr,len)	从远端地址向本地内存单边读
+udk_urma_batch_write(th,ch,descs,n)	按顺序翻译并提交写条目
+udk_urma_batch_read(th,ch,descs,n)	按顺序翻译并提交读条目
+udk_urma_batch_begin(tag) / udk_batch_end(tag)	直通底层批量模式边界，由调用方配对
+
+/////////////////
+ubmem控制面+数据面
+udk_ubmem_get_caps(caps)	查询本进程实际绑定的 UBMEM 能力位
+udk_ubmem_export(va,len,blob,cap,blob_len)	两调用式导出 UBMEM section blob
+udk_ubmem_import(blob,len,remote_va)	导入描述符并返回 remote_va，登记私有 import
+udk_ubmem_unimport(blob,len)	无在途且无活动 mapping 时撤销 import
+udk_ubmem_put(remote_va,src,len)	异步提交写并立即同步 stream
+udk_ubmem_get(dst,remote_va,len)	异步提交读并立即同步 stream
+udk_ubmem_quiet()	无在途时直接成功；否则重试同步并清除在途
+udk_ubmem_map_handle_get(ep,remote_va,len,handle)	为精确远端子范围取得库内 64 位 handle ID
+udk_ubmem_map(ep,local_va,handle,len)	将 handle 的精确范围映射到 local_va
+udk_ubmem_unmap(ep,local_va,len)	按 local_va 与精确长度撤销 mapping
+
